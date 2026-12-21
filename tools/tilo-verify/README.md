@@ -214,7 +214,7 @@ Pour chaque source déclarée, depuis la genèse (ou la reprise) :
 | signatures exigées présentes et valides (deux implémentations), clé connue et autorisée pour la source, algorithme accepté | `SIGNATURE_MANQUANTE`, `SIGNATURE_INVALIDE`, `CLE_INCONNUE`, `CLE_NON_AUTORISEE`, `ALGORITHME_NON_ACCEPTE`, `VERIFICATEUR_ABSENT` | LEG-SECU, ADR 0001 |
 | politique connue, non rétrogradée, cohérente avec le mode (réel / formation), hash et canon admis | `POLITIQUE_INCONNUE`, `POLITIQUE_RETROGRADEE`, `POLITIQUE_MODE_INCOHERENT`, `HASH_ALG_NON_ADMIS`, `CANON_V_NON_ADMISE` | MS § 4.5, INV-INALT-16 |
 | événements JET conformes au catalogue | `JET_NON_CONFORME` | INV-INALT-08 |
-| changement de version logicielle justifié, pas de recul d'horloge | `VERSION_NON_JUSTIFIEE`, `HORODATAGE_RECULE` | INV-INALT-14, INV-INALT-09 |
+| changement de version logicielle justifié, pas de recul d'horloge (horodatage de **tout** enregistrement horodaté, pas seulement du JET, non antérieur au précédent au-delà de la tolérance de la politique, sauf `HEURE_CORRIGEE`) | `VERSION_NON_JUSTIFIEE`, `HORODATAGE_RECULE` | INV-INALT-14, INV-INALT-09, TECH-HORO-01 |
 | tête finale = tête attendue | `TETE_INATTENDUE` | INV-INALT-10 |
 
 ### Contrôles par type d'enregistrement (`tilo_fiscal::controle`)

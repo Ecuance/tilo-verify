@@ -751,7 +751,9 @@ pub fn sceller_evenement(
 /// types sont ignorés) :
 /// - INV-INALT-14 : un changement de `version_logicielle` est porté par `VERSION_LOGICIEL`,
 ///   éventuellement précédé de `SIGNATURE_ORPHELINE` et `DEMARRAGE` (INA § 6.3 règle 4) ;
-/// - INV-INALT-09 : pas de recul d'horloge au-delà de `tolerance_ms`, sauf `HEURE_CORRIGEE`.
+/// - INV-INALT-09 : pas de recul d'horloge au-delà de `tolerance_ms`, sauf `HEURE_CORRIGEE`,
+///   contrôlé sur **tous** les enregistrements horodatés de la source (tickets, clôtures,
+///   sessions, JET…), pas seulement sur le JET ([`crate::chaine::chronologie`], TECH-HORO-01).
 ///
 /// Les événements illisibles sont ignorés ici (déjà signalés par `verifier_chaine`).
 #[must_use]
@@ -770,31 +772,20 @@ pub fn verifier_journal(
             continue;
         };
         let seq = Some(enregistrement.en_tete.seq.get());
-        if let Some(p) = &precedent {
-            if p.version_logicielle != evenement.version_logicielle {
-                if let Some((ancienne, nouvelle)) = version_a_justifier.take() {
-                    anomalies.push(Anomalie {
-                        index,
-                        seq,
-                        nature: NatureAnomalie::VersionNonJustifiee { ancienne, nouvelle },
-                    });
-                }
-                version_a_justifier = Some((
-                    p.version_logicielle.as_str().to_owned(),
-                    evenement.version_logicielle.as_str().to_owned(),
-                ));
-            }
-            let recul = p
-                .horodatage
-                .ms_unix()
-                .saturating_sub(evenement.horodatage.ms_unix());
-            if recul > i64::from(tolerance_ms) && evenement.code != CodeJet::HeureCorrigee {
+        if let Some(p) = &precedent
+            && p.version_logicielle != evenement.version_logicielle
+        {
+            if let Some((ancienne, nouvelle)) = version_a_justifier.take() {
                 anomalies.push(Anomalie {
                     index,
                     seq,
-                    nature: NatureAnomalie::HorodatageRecule { recul_ms: recul },
+                    nature: NatureAnomalie::VersionNonJustifiee { ancienne, nouvelle },
                 });
             }
+            version_a_justifier = Some((
+                p.version_logicielle.as_str().to_owned(),
+                evenement.version_logicielle.as_str().to_owned(),
+            ));
         }
         if let Some((ancienne, nouvelle)) = version_a_justifier.take() {
             match evenement.code {
@@ -818,5 +809,11 @@ pub fn verifier_journal(
             nature: NatureAnomalie::VersionNonJustifiee { ancienne, nouvelle },
         });
     }
+    anomalies.extend(crate::chaine::chronologie::verifier_chronologie(
+        None,
+        enregistrements,
+        tolerance_ms,
+    ));
+    anomalies.sort_by_key(|a| a.index);
     anomalies
 }

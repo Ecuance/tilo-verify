@@ -368,3 +368,41 @@ fn recul_d_horloge_sans_heure_corrigee() {
         }
     ));
 }
+
+/// INV-INALT-09, TECH-HORO-01 : la chronologie porte sur tous les enregistrements horodatés ;
+/// seul `HEURE_CORRIGEE` peut reculer et devient la nouvelle référence ; l'horodatage du
+/// dernier enregistrement déjà admis (`precedent`) est pris en compte.
+#[test]
+fn chronologie_heure_corrigee_et_precedent() {
+    use tilo_fiscal::chaine::chronologie::{horodatage_canon, verifier_chronologie};
+    let banc = Banc::nouveau("P-E01-P03");
+    let mut etat = banc.etat_initial();
+    let chaine = vec![
+        banc.sceller_jet(&mut etat, &banc.demarrage(T0, "0.1.0")),
+        banc.sceller_jet(
+            &mut etat,
+            &evenement_conforme(CodeJet::HeureCorrigee, T0 - 3_600_000, "x", 1),
+        ),
+        banc.sceller_jet(&mut etat, &banc.connexion(T0 - 3_590_000, "0.1.0")),
+        // Ticket sans horodatage dans le canon : ignoré.
+        banc.sceller_ticket(&mut etat, 1),
+    ];
+    assert_eq!(horodatage_canon(&chaine[3]), None);
+    assert_eq!(verifier_chronologie(None, &chaine, 0), vec![]);
+    // Un recul sur un événement ordinaire est signalé, avec son rang et son seq.
+    let mut etat = banc.etat_initial();
+    let fautive = vec![
+        banc.sceller_jet(&mut etat, &banc.demarrage(T0, "0.1.0")),
+        banc.sceller_jet(&mut etat, &banc.connexion(T0 - 1, "0.1.0")),
+    ];
+    let a = verifier_chronologie(None, &fautive, 0);
+    assert_eq!(a.len(), 1);
+    assert_eq!((a[0].index, a[0].seq), (1, Some(2)));
+    assert!(verifier_chronologie(None, &fautive, 1).is_empty());
+    // Référence antérieure à la suite (ingestion d'un lot) : le premier élément est contrôlé.
+    let a = verifier_chronologie(Some(horodatage(T0 + 10_000)), &fautive[..1], 0);
+    assert!(matches!(
+        a[0].nature,
+        NatureAnomalie::HorodatageRecule { recul_ms: 10_000 }
+    ));
+}

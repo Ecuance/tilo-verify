@@ -41,15 +41,21 @@ fn version(semver: &str) -> VersionLogicielle {
 /// poste, dans `tilo-poste-noyau`).
 pub const TYPE_ESSAI: &str = "ESSAI";
 
-fn essai(n: i64) -> Vec<u8> {
-    canon::encoder(&ValeurCanonique::objet([
+fn essai(n: i64, horodatage: Option<i64>) -> Vec<u8> {
+    let mut champs = vec![
         ("t", ValeurCanonique::chaine(TYPE_ESSAI)),
         ("v", ValeurCanonique::Entier(1)),
         ("numero", ValeurCanonique::Entier(n)),
         ("montant_ttc", ValeurCanonique::Entier(n * 125)),
         ("libelle", ValeurCanonique::chaine("Café crème")),
-    ]))
-    .unwrap()
+    ];
+    if let Some(ms) = horodatage {
+        champs.push((
+            "horodatage",
+            ValeurCanonique::chaine(&Horodatage::depuis_ms_unix(ms).unwrap().en_rfc3339()),
+        ));
+    }
+    canon::encoder(&ValeurCanonique::objet(champs)).unwrap()
 }
 
 /// Une source et sa chaîne scellée.
@@ -64,6 +70,17 @@ pub struct SourceEssai {
 impl SourceEssai {
     /// DEMARRAGE, CONNEXION (JET) puis `nb_tickets` enregistrements d'essai.
     pub fn nouvelle(source: &str, nb_tickets: i64) -> Self {
+        Self::construire(source, &vec![None; usize::try_from(nb_tickets).unwrap()])
+    }
+
+    /// DEMARRAGE, CONNEXION (JET) puis un enregistrement d'essai **horodaté** par instant donné
+    /// (millisecondes Unix), pour les contrôles de chronologie (INV-INALT-09).
+    pub fn horodatee(source: &str, instants_ms: &[i64]) -> Self {
+        let instants: Vec<Option<i64>> = instants_ms.iter().copied().map(Some).collect();
+        Self::construire(source, &instants)
+    }
+
+    fn construire(source: &str, horodatages: &[Option<i64>]) -> Self {
         let source = SourceId::nouveau(source).unwrap();
         let pq = SignataireMlDsa87::generer().unwrap();
         let cl = SignataireEcdsaP384::generer().unwrap();
@@ -120,11 +137,11 @@ impl SourceEssai {
             etat.avancer(&enr, &politique).unwrap();
             chaine.push(enr);
         }
-        for n in 1..=nb_tickets {
+        for (n, horodatage) in (1..).zip(horodatages) {
             let enr = etat
                 .sceller(
                     TypeEnr::nouveau(TYPE_ESSAI).unwrap(),
-                    essai(n),
+                    essai(n, *horodatage),
                     &politique,
                     &signataires,
                 )

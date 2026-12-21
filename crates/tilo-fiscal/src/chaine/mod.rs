@@ -16,6 +16,7 @@
 //! appelle [`EtatChaine::avancer`] après la validation durable de la transaction. Une allocation
 //! abandonnée ne consomme donc aucun numéro (ADR 0002, LEG-INALT-03, CLAUDE.md règle 8).
 
+pub mod chronologie;
 mod verification;
 
 pub use verification::{

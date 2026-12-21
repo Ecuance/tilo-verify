@@ -400,3 +400,40 @@ fn ancre_externe_refuse_une_cle_substituee() {
     assert_eq!(code, 1);
     assert_eq!(codes(&r), ["CLE_HORS_ANCRE", "CLE_HORS_ANCRE"]);
 }
+
+/// INV-INALT-09, TECH-HORO-01 : un enregistrement (de n'importe quel type, pas seulement JET)
+/// daté avant le précédent au-delà de la tolérance de la politique (120 s) est signalé
+/// `HORODATAGE_RECULE` ; un recul dans la tolérance ne l'est pas.
+#[test]
+fn horodatage_recule_detecte_sur_tous_les_types() {
+    let t = commun::T0 + 10_000;
+    let jeu = JeuEssai::depuis(
+        vec![SourceEssai::horodatee(
+            "P-E01-P03",
+            &[t, t + 60_000, t, t + 120_000, t + 120_000 - 3_600_000],
+        )],
+        false,
+    );
+    let dir = jeu.ecrire();
+    let (code, r) = rapport_json(dir.path(), &[]);
+    assert_eq!(code, 1, "{r:#}");
+    let anomalies: Vec<&serde_json::Value> = r["sources"][0]["anomalies"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|a| a["code"] == "HORODATAGE_RECULE")
+        .collect();
+    assert_eq!(anomalies.len(), 1, "{r:#}");
+    assert_eq!(anomalies[0]["seq"], 7);
+    assert_eq!(anomalies[0]["invariant"], "INV-INALT-09");
+    assert_eq!(anomalies[0]["type_enr"], "ESSAI");
+
+    // Recul d'une minute seulement : toléré, chaîne intègre.
+    let jeu = JeuEssai::depuis(
+        vec![SourceEssai::horodatee("P-E01-P03", &[t, t + 60_000, t])],
+        false,
+    );
+    let dir = jeu.ecrire();
+    let (_, r) = rapport_json(dir.path(), &[]);
+    assert_eq!(r["nb_anomalies"], 0, "{r:#}");
+}
