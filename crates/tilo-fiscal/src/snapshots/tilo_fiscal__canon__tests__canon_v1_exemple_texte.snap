@@ -1,0 +1,5 @@
+---
+source: crates/tilo-fiscal/src/canon.rs
+expression: texte
+---
+{"libelle":"Café crème \"double\" \\ 1/2","lignes":[{"qte_milli":1500},[]],"montant_ttc":-1250,"offert":false,"perpetuel":9007199254740991,"t":"TICKET","v":1}

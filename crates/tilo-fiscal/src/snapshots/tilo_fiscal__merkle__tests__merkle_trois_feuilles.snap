@@ -1,0 +1,5 @@
+---
+source: crates/tilo-fiscal/src/merkle.rs
+expression: "racine(Mode::Reel, &[h(1), h(2), h(3)]).en_hex()"
+---
+cf22cfdb46f3178cace9b09928ae2732da8b2453359ce22be61492fb10d523ec626fbc3b2a580ab01bc36a7263ab4865a8ad967e271e169436570002cc5f73fb

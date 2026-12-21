@@ -1,0 +1,106 @@
+[workspace]
+resolver = "3"
+members = ["crates/tilo-fiscal", "tools/tilo-verify"]
+# references/ (sources tierces, clean room) n'est JAMAIS membre du workspace.
+# Membres construits par défaut (`cargo build`, `cargo test` sans `--workspace`) : tout sauf
+# l'application Tauri du poste (WebView2 / WebKitGTK requis). La CI passe `--workspace`.
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+authors = ["Projet Tilo"]
+# Licences : ADR 0003 (D-STO-13). Rien n'est publié.
+publish = false
+
+[workspace.dependencies]
+# Crates internes
+tilo-fiscal = { path = "crates/tilo-fiscal", default-features = false }
+# Vérificateur remis à l'administration (Apache-2.0 OR MIT) : ne dépend que de tilo-fiscal.
+
+# Outils (tilo-verify : CLI, Apache-2.0 OR MIT)
+clap = "4.6.10"
+tempfile = "3.27.0"
+
+# Montants et erreurs
+rust_decimal = { version = "1.43.0", default-features = false, features = ["std"] }
+thiserror = "2.0.21"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+time = "0.3.55"
+hex = "0.4.3"
+unicode-normalization = "0.1.24"
+base64 = "0.23.1"
+
+# Serveur (MS § 7, § 12.5) : axum + PostgreSQL (sqlx), runtime tokio
+sqlx = { version = "0.9.1", default-features = false }
+tokio = "1.54.2"
+axum = "0.8.9"
+tower = "0.5.3"
+http-body-util = "0.1.5"
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+
+# Poste (MS § 3.7) : SQLite embarqué
+# 0.43 et non 0.44 (MS § 3.7) : sqlx 0.9.1 exige libsqlite3-sys < 0.41 (conflit « links » même optionnel)
+rusqlite = { version = "0.43.0", default-features = false, features = ["bundled"] }
+
+# Synchronisation poste → serveur (MS § 7.1) : TLS 1.3 + mTLS, groupes ML-KEM-1024 (ADR 0001)
+rustls = { version = "0.23.49", default-features = false, features = ["aws_lc_rs", "std"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["aws_lc_rs"] }
+rustls-webpki = { version = "0.103.17", default-features = false, features = ["aws-lc-rs", "std"] }
+hyper = "1.13.1"
+hyper-util = "0.1.22"
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "http2"] }
+x509-parser = { version = "0.18.1", default-features = false }
+rcgen = { version = "0.14.12", default-features = false, features = ["aws_lc_rs", "pem"] }
+
+# Cryptographie (ADR 0001) : aws-lc-rs en production, RustCrypto en contre-vérification
+aws-lc-rs = { version = "1.20.0", default-features = false }
+ml-dsa = "0.1.3"
+p384 = "0.14.0"
+sha2 = "0.11.3"
+
+# Poste de caisse (ADR 0004) : Tauri 2, sans plugin (ni shell, ni fs, ni updater)
+tauri = { version = "2.13.1", default-features = false, features = ["wry", "compression", "common-controls-v6"] }
+tauri-build = { version = "2.8.1", default-features = false, features = ["config-json"] }
+# Types TypeScript de l'IPC du poste générés depuis Rust (ADR 0004, « Typage partagé ») ; MIT
+ts-rs = "12.0.1"
+
+# Archivage (archivage.md § 9.4, § 20.4) : ASN.1 DER, CMS, horodatage RFC 3161 (RustCrypto,
+# Apache-2.0 OR MIT ; cms et x509-tsp en préversion, épinglées)
+der = { version = "0.8.3", default-features = false, features = ["std", "derive", "oid"] }
+x509-cert = { version = "0.3.2", default-features = false, features = ["std"] }
+cms = { version = "=0.3.0-rc.2", default-features = false, features = ["std"] }
+x509-tsp = { version = "=0.2.0-rc.0", default-features = false }
+
+# Tests
+proptest = "1.12.0"
+insta = "1.49.0"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+float_arithmetic = "deny"
+indexing_slicing = "warn"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+# Argon2id (back-office, 64 Mio, 3 passes) est trop lent sans optimisation, y compris en test.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
+
+[profile.release]
+overflow-checks = true

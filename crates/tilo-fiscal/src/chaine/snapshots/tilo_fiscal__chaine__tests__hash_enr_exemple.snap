@@ -1,0 +1,5 @@
+---
+source: crates/tilo-fiscal/src/chaine/mod.rs
+expression: "hash_enregistrement(&en_tete_exemple(), canon).unwrap().en_hex()"
+---
+f2598f01d221b34314321b4263953e850e29347a6239f75556e6b71894fc7e39ca66fdde3c9374fec7f76e040583becfe287d8ea4a0790a5e96e1fba4ccc23f5

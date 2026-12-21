@@ -1,0 +1,5 @@
+---
+source: crates/tilo-fiscal/tests/export_canon.rs
+expression: "String::from_utf8(octets.clone()).unwrap()"
+---
+{"auteur":{"compte":"controleur","origine":"BACKOFFICE","role":"CONTROLEUR","second_facteur":true},"finalite":"CONTROLE","format":"TILO-VERIFY-EXPORT/1","horodatage":"2027-01-15T10:42:07.138Z","instantane":"2027-01-15T10:42:07.123Z","manifeste_sha512":"106e4cbce72a757a5b9bed910824be6a98c826642d8cb0388537340e7fcc52093111eafb895f1a3a749859fd7282a66bbe598869fa3a4a0d3b4fc71c5029e599","mode":"REEL","nb_enregistrements":42,"nb_fichiers":6,"nom":"export-controle-20270115T104207123Z-c3","periode":{"au":"2027-01-15"},"sources":[{"hash_fin":"07070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707","seq_fin":12,"source_id":"P-E01-P01"},{"hash_fin":"08080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808","seq_fin":3,"source_id":"SRV-E01"}],"t":"EXPORT","v":1,"version_logicielle":"0.1.0+abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab"}

@@ -1,0 +1,5 @@
+---
+source: crates/tilo-fiscal/tests/sessions.rs
+expression: "String::from_utf8(octets.clone()).unwrap()"
+---
+{"date_metier":"2027-03-15","etablissement":{"adresse":"1 place de la Gare, 69000 Lyon","nom":"Café de la Gare","siren":"123456789","siret":"12345678900017"},"fond":{"autres":[],"coupures":[{"nombre":10,"valeur":100},{"nombre":5,"valeur":2000}]},"horodatage":"2027-03-15T08:00:00.000Z","mode":"REEL","ntp_synchronise":true,"operateur":{"id":"OP-1","nom_affiche":"Alice"},"poste":{"libelle":"Caisse 1","source_id":"P-E01-P01"},"t":"SESSION_OUVERTURE","tz_min":60,"v":1,"version_logicielle":"0.1.0+abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab"}

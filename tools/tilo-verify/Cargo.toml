@@ -1,0 +1,34 @@
+[package]
+name = "tilo-verify"
+description = "Outil autonome de vérification d'intégrité des chaînes fiscales Tilo, remis à l'administration"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+# Pas encore publié (ADR 0003, D-STO-13 : publication à décider avec D-A09).
+publish = false
+license = "Apache-2.0 OR MIT" # ADR 0003 (D-STO-13) : ne dépend d'aucune crate propriétaire
+
+[dependencies]
+# Seule crate interne autorisée : tilo-fiscal (Apache-2.0 OR MIT).
+tilo-fiscal.workspace = true
+clap = { workspace = true, features = ["derive"] }
+serde.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
+base64.workspace = true
+thiserror.workspace = true
+# Archive FR-TILO-ARCHIVE/1 : jetons RFC 3161 (CMS, TSTInfo) et signature ECDSA P-384 de la TSA
+der.workspace = true
+x509-cert.workspace = true
+cms.workspace = true
+x509-tsp.workspace = true
+p384 = { workspace = true, features = ["ecdsa", "pkcs8"] }
+sha2.workspace = true
+
+[dev-dependencies]
+# Fixtures signées par les tests (signataires aws-lc-rs) ; jamais dans l'outil livré.
+tilo-fiscal = { workspace = true, features = ["aws-lc"] }
+tempfile.workspace = true
+
+[lints]
+workspace = true

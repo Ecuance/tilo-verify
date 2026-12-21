@@ -1,0 +1,38 @@
+[package]
+name = "tilo-fiscal"
+description = "Noyau fiscal Tilo sans I/O : sérialisation canonique, chaînage SHA-512, double signature, JET"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+license = "Apache-2.0 OR MIT" # ADR 0003 (D-STO-13) : code requis par tilo-verify
+
+[dependencies]
+thiserror.workspace = true
+# Implémentation de production (signature, SHA-512) : fonctionnalité « aws-lc », activée par les
+# crates de production. Sans elle (tilo-verify construit seul, sources de l'archive), tout passe
+# par RustCrypto : implémentation indépendante de celle qui a produit les preuves (archivage.md
+# § 14, MS § 12.5).
+aws-lc-rs = { workspace = true, optional = true, features = ["aws-lc-sys", "prebuilt-nasm"] }
+# SHA-512 RustCrypto (sans aws-lc) ; MIT OR Apache-2.0.
+sha2.workspace = true
+ml-dsa = { workspace = true, features = ["pkcs8"] }
+p384 = { workspace = true, features = ["ecdsa", "pkcs8"] }
+unicode-normalization.workspace = true
+# Export de contrôle (format d'entrée de tilo-verify) : base64 standard ; MIT OR Apache-2.0
+base64.workspace = true
+
+[features]
+default = ["aws-lc"]
+# Signataires ML-DSA-87 / ECDSA P-384 et SHA-512 par aws-lc-rs, vérification croisée aws-lc-rs +
+# RustCrypto. Les crates de production l'activent ; tilo-verify non (ADR 0001, D-STO-06).
+aws-lc = ["dep:aws-lc-rs"]
+
+[dev-dependencies]
+proptest.workspace = true
+insta.workspace = true
+hex.workspace = true
+
+[lints]
+workspace = true

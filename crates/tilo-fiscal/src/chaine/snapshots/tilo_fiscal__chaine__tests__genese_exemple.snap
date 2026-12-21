@@ -1,0 +1,5 @@
+---
+source: crates/tilo-fiscal/src/chaine/mod.rs
+expression: genese(&p).unwrap().en_hex()
+---
+1346aa89819d7cef0955b5d10ff1ac786c5ddadd4248a4b89d2d3c758bb690ddba89349f73c38e34899948bb391e2270fe58655ef8fb2c7c0b79ba4ab26ea690

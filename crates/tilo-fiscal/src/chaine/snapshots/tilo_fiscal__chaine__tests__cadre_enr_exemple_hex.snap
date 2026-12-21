@@ -1,0 +1,5 @@
+---
+source: crates/tilo-fiscal/src/chaine/mod.rs
+expression: "hex::encode(&cadre)"
+---
+46522d54494c4f2f454e522f3100000100010009502d4530312d503033000000000000002a00065449434b45540000000000003039000d504f4c2d46522d323032372d310040aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0000000000147b2274223a225449434b4554222c2276223a317d

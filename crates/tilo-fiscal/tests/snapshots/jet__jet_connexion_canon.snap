@@ -1,0 +1,5 @@
+---
+source: crates/tilo-fiscal/tests/jet.rs
+expression: "String::from_utf8(octets.clone()).unwrap()"
+---
+{"code":"CONNEXION","code_v":1,"date_metier":"2027-01-15","details":{"methode":"PIN","role_effectif":"CAISSIER","terminal":"P03"},"gravite":"INFO","horodatage":"2027-01-15T10:42:07.123Z","mode":"REEL","operateur":{"id":"U-12","nom_affiche":"Élise"},"refs":[],"source":{"libelle":"Caisse 3","source_id":"P-E01-P03"},"t":"JET","tz_min":60,"v":1,"version_logicielle":"0.1.0+abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab"}
