@@ -22,4 +22,4 @@ La vérification n'utilise que des implémentations RustCrypto (indépendantes d
 
 ## Licence
 
-Au choix : [Apache-2.0](LICENSE-APACHE) ou [MIT](LICENSE-MIT).
+Au choix : Apache-2.0 (`LICENSE-APACHE`) ou MIT (`LICENSE-MIT`).

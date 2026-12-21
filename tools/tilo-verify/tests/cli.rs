@@ -347,9 +347,10 @@ fn genese_declaree_incoherente_detectee() {
     let dir = jeu.ecrire();
     let sources = std::fs::read_to_string(dir.path().join("sources.json")).unwrap();
     let g = jeu.sources[0].genese.en_hex();
-    // Premier chiffre hexadécimal remplacé par un autre (jamais identique : test déterministe).
+    // Premier chiffre hexadécimal forcé à une autre valeur : « 0 » fixe laissait la genèse
+    // intacte une fois sur 16 (genèse aléatoire commençant déjà par 0), test instable.
     let premier = if g.starts_with('0') { "1" } else { "0" };
-    let fausse = format!("{}{}", premier, &g[1..]);
+    let fausse = format!("{premier}{}", &g[1..]);
     std::fs::write(
         dir.path().join("sources.json"),
         sources.replacen(&g, &fausse, 1),

@@ -17,6 +17,7 @@ publish = false
 # Crates internes
 tilo-fiscal = { path = "crates/tilo-fiscal", default-features = false }
 # Vérificateur remis à l'administration (Apache-2.0 OR MIT) : ne dépend que de tilo-fiscal.
+# Outils de test PostgreSQL (dev-dependency seulement)
 
 # Outils (tilo-verify : CLI, Apache-2.0 OR MIT)
 clap = "4.6.10"
@@ -100,6 +101,56 @@ debug = false
 opt-level = 3
 
 [profile.dev.package.blake2]
+opt-level = 3
+
+# Dépendances de calcul optimisées en dev et en test (docs/dev/productivite.md) : signatures
+# ML-DSA-87 / ECDSA P-384 et SHA-512 (aws-lc et contre-vérification RustCrypto), SQLite embarqué
+# du poste, compression des archives. Seule la génération de code de ces dépendances change :
+# nos crates gardent opt-level 0, debug-assertions et overflow-checks, aucun comportement fiscal
+# n'est modifié. Ces crates sont compilées une fois par worktree, puis ne bougent plus.
+[profile.dev.package.aws-lc-sys]
+opt-level = 3
+
+[profile.dev.package.aws-lc-rs]
+opt-level = 3
+
+[profile.dev.package.ml-dsa]
+opt-level = 3
+
+[profile.dev.package.module-lattice]
+opt-level = 3
+
+[profile.dev.package.hybrid-array]
+opt-level = 3
+
+[profile.dev.package.keccak]
+opt-level = 3
+
+[profile.dev.package.sha2]
+opt-level = 3
+
+[profile.dev.package.p384]
+opt-level = 3
+
+[profile.dev.package.primeorder]
+opt-level = 3
+
+[profile.dev.package.elliptic-curve]
+opt-level = 3
+
+[profile.dev.package.crypto-bigint]
+opt-level = 3
+
+[profile.dev.package.ecdsa]
+opt-level = 3
+
+[profile.dev.package.libsqlite3-sys]
+opt-level = 3
+
+[profile.dev.package.miniz_oxide]
+opt-level = 3
+
+[profile.dev.package.zlib-rs]
 opt-level = 3
 
 [profile.release]
