@@ -46,6 +46,7 @@ use crate::hachage::Empreinte512;
 use crate::impression::{ImpressionCanonV1, NatureImpression};
 use crate::jet::{CodeJet, EvenementJet, RoleRef};
 use crate::numerotation::{Seq, SourceId, TypeEnr};
+use crate::paiement::PaiementTentativeCanonV1;
 use crate::referentiel::{ApplicationJeu, PublicationJeu, decoder_manifeste, verifier_jeu};
 use crate::session::{
     ComptageCanonV1, MouvementEspecesCanonV1, SessionFermetureCanonV1, SessionOuvertureCanonV1,
@@ -718,6 +719,12 @@ fn controler_source<'a>(
             }
         } else if *t == TypeEnr::IMPRESSION {
             controler_impression(cx, e, &mut remises);
+        } else if *t == TypeEnr::PAIEMENT_TENTATIVE {
+            // Cycle de vie et absence de numéro de carte complet (MS § 6.4, TECH-PAI-01).
+            let r = PaiementTentativeCanonV1::depuis_enregistrement(e).and_then(|p| p.valider());
+            if let Err(err) = r {
+                cx.integrite(e, "PAIEMENT_INCOHERENT", "TECH-PAI-01", err.to_string());
+            }
         } else if *t == TypeEnr::JET {
             if let Ok(ev) = EvenementJet::depuis_canon(&e.canon) {
                 controler_miroir_cite(cx, e, &ev);

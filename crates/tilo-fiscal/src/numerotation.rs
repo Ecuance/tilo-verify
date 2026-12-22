@@ -280,6 +280,8 @@ impl TypeEnr {
     pub const ARCHIVE: TypeEnr = TypeEnr(Cow::Borrowed("ARCHIVE"));
     /// Export de contrôle.
     pub const EXPORT: TypeEnr = TypeEnr(Cow::Borrowed("EXPORT"));
+    /// Tentative de paiement électronique (TPE, MS § 3.4.4, F-PAI-04).
+    pub const PAIEMENT_TENTATIVE: TypeEnr = TypeEnr(Cow::Borrowed("PAIEMENT_TENTATIVE"));
     /// Politique de scellement et de vérification.
     pub const POLITIQUE: TypeEnr = TypeEnr(Cow::Borrowed("POLITIQUE"));
 

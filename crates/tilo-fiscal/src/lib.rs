@@ -28,6 +28,8 @@
 //! - [`sceau`] : TBS du manifeste et du ZIP, signature détachée du manifeste et sceau externe
 //!   `FR-TILO-SCEAU/1` d'une archive (AR § 9) ;
 //! - [`impression`] : canon `IMPRESSION` (original, duplicata, échecs ; gabarit scellé, D-MET-14) ;
+//! - [`paiement`] : canon `PAIEMENT_TENTATIVE` (dialogues avec le TPE, réconciliation, aucune
+//!   donnée de carte sensible : TECH-PAI-01, F-PAI-04) ;
 //! - [`controle`] : contrôles métier par type d'enregistrement (moteur de `tilo-verify`) ;
 //! - [`export`] : mise en forme du format d'entrée de `tilo-verify` (export de contrôle) et de son
 //!   manifeste ;
@@ -56,6 +58,7 @@ pub mod impression;
 pub mod jet;
 pub mod merkle;
 pub mod numerotation;
+pub mod paiement;
 pub mod politique;
 pub mod referentiel;
 pub mod sceau;
