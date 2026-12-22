@@ -13,6 +13,7 @@ use std::process::ExitCode;
 
 use clap::{Args, Parser, Subcommand};
 use tilo_fiscal::hachage::Empreinte512;
+use tilo_verify::ancrage::controler_ancrage;
 use tilo_verify::archive::{OptionsArchive, verifier_fichier_archive};
 use tilo_verify::lecture::{ErreurLecture, Fichiers, analyser_tete};
 use tilo_verify::rapport::Rapport;
@@ -109,6 +110,11 @@ struct ArgsExport {
     /// hors export ; toute clé du trousseau doit y figurer.
     #[arg(long, value_name = "FICHIER")]
     ancre: Option<PathBuf>,
+    /// Ancrage externe TILO-ANCRAGE/1 (F-FIS-15) : l'enregistrement ancré de chaque source doit
+    /// être présent avec le même hash (queue tronquée ou réécrite détectée). Le jeton RFC 3161
+    /// `<FICHIER>.tsr` est vérifié s'il est à côté.
+    #[arg(long, value_name = "FICHIER")]
+    ancrage: Option<PathBuf>,
     /// Rapport au format JSON au lieu du texte français.
     #[arg(long)]
     json: bool,
@@ -226,7 +232,18 @@ fn executer_export(args: &ArgsExport) -> Result<(String, u8), ErreurLecture> {
     }
 
     let export = fichiers.lire()?;
-    let rapport = verifier_export(&export, &options)?;
+    let mut rapport = verifier_export(&export, &options)?;
+    if let Some(chemin) = &args.ancrage {
+        let io = |erreur| ErreurLecture::Io {
+            chemin: chemin.display().to_string(),
+            erreur,
+        };
+        let texte = std::fs::read_to_string(chemin).map_err(io)?;
+        let mut tsr = chemin.clone().into_os_string();
+        tsr.push(".tsr");
+        let jeton = std::fs::read(PathBuf::from(tsr)).ok();
+        controler_ancrage(&export, &texte, jeton.as_deref(), &mut rapport);
+    }
     Ok(rendre(&rapport, args.json))
 }
 

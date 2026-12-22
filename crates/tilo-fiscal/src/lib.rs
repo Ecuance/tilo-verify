@@ -42,6 +42,7 @@
 //! Exigences : LEG-INALT-*, LEG-SECU-*, TECH-JET-*, CLAUDE.md règles 1, 2, 3, 8, 10.
 
 pub mod accuse;
+pub mod ancrage;
 pub mod archive;
 pub mod attestation_export;
 pub mod auteur;

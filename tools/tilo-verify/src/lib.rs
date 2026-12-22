@@ -28,6 +28,7 @@
 //! - [`ers`] : preuves de conservation RFC 4998 (`EvidenceRecord` DER), lecture et vérification ;
 //! - [`serie`] : vérification d'une série d'archives d'exercice (`tilo-verify dossier`).
 
+pub mod ancrage;
 pub mod archive;
 pub mod ers;
 pub mod horodatage;

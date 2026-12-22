@@ -384,6 +384,7 @@ impl EtatChaine {
     /// Scelle le prochain enregistrement : contrôle du canon, hash, une signature `EMETTEUR` par
     /// signataire. Refuse s'il manque un algorithme exigé par la politique (ADR 0001 règle 1).
     /// Ne modifie pas l'état : appeler [`EtatChaine::avancer`] après validation durable.
+    // F-FIS-01 : Chaînage et double signature.
     pub fn sceller(
         &self,
         type_enr: TypeEnr,

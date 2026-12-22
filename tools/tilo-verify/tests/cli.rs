@@ -437,3 +437,45 @@ fn horodatage_recule_detecte_sur_tous_les_types() {
     let (_, r) = rapport_json(dir.path(), &[]);
     assert_eq!(r["nb_anomalies"], 0, "{r:#}");
 }
+
+/// F-FIS-15 : une troncature de la queue de chaîne est détectée par comparaison à l'ancrage
+/// externe, même sans tête attendue déclarée.
+#[test]
+fn troncature_detectee_par_l_ancrage_externe() {
+    use tilo_fiscal::ancrage::{Ancrage, TeteAncree};
+    let mut jeu = JeuEssai::simple(3);
+    let d = jeu.sources[0].chaine.last().unwrap().clone();
+    let ancrage = Ancrage::nouveau(
+        tilo_fiscal::temps::Horodatage::depuis_ms_unix(1_798_000_000_000).unwrap(),
+        vec![TeteAncree {
+            source_id: d.en_tete.source_id.clone(),
+            seq: d.en_tete.seq,
+            hash: d.hash,
+        }],
+    )
+    .unwrap();
+    let hors = tempfile::tempdir().unwrap();
+    let fichier_ancrage = hors.path().join("ancrage.txt");
+    std::fs::write(&fichier_ancrage, ancrage.en_texte()).unwrap();
+    let opt = ["--ancrage", &chemin(&fichier_ancrage)];
+
+    // Chaîne intègre : l'ancrage concorde (code 3 : pas de jeton .tsr, avertissement).
+    let dir = jeu.ecrire();
+    let (code, r) = rapport_json(dir.path(), &opt);
+    assert_eq!(code, 3, "{r}");
+    assert!(codes(&r).is_empty());
+
+    // Dernier enregistrement supprimé : ANCRAGE_TRONCATURE.
+    jeu.enregistrements.pop();
+    jeu.signatures.retain(|l| !l.contains("\"seq\":5,"));
+    let dir = jeu.ecrire();
+    let (code, r) = rapport_json(dir.path(), &opt);
+    assert_eq!(code, 1);
+    assert_eq!(codes(&r), ["ANCRAGE_TRONCATURE"]);
+
+    // Ancrage altéré : illisible (non canonique).
+    std::fs::write(&fichier_ancrage, ancrage.en_texte() + " ").unwrap();
+    let (code, r) = rapport_json(dir.path(), &opt);
+    assert_eq!(code, 1);
+    assert!(codes(&r).contains(&"ANCRAGE_ILLISIBLE".to_owned()));
+}
